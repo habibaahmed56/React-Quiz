@@ -2,34 +2,26 @@ import { useReducer } from "react";
 
 const initialState = { count: 0, step: 1 };
 
-// reducer is a pure func have 2 arguments(state,action)
 function reducer(state, action) {
   console.log(state, action);
 
   switch (action.type) {
-    case "inc":
-      return { ...state, count: state.count + state.step };
     case "dec":
       return { ...state, count: state.count - state.step };
+    case "inc":
+      return { ...state, count: state.count + state.step };
     case "setCount":
       return { ...state, count: action.payload };
     case "setStep":
       return { ...state, step: action.payload };
     case "reset":
       return initialState;
-
     default:
-      throw new Error("Unknown Action");
+      throw new Error("Unknown action");
   }
-  // if (action.type === "inc") return state + 1;
-  // if (action.type === "dec") return state - 1;
-  // if (action.type === "setCount") return action.payload;
 }
 
 function DateCounter() {
-  // const [count, setCount] = useState(0);
-  // const [step, setStep] = useState(1);
-
   const [state, dispatch] = useReducer(reducer, initialState);
   const { count, step } = state;
 
@@ -38,27 +30,19 @@ function DateCounter() {
   date.setDate(date.getDate() + count);
 
   const dec = function () {
-    // we pass to the dispatch func an obj with name of the action and its value
     dispatch({ type: "dec" });
-    // setCount((count) => count - 1);
-    // setCount((count) => count - step);
   };
 
   const inc = function () {
     dispatch({ type: "inc" });
-    // setCount((count) => count + 1);
-    // setCount((count) => count + step);
   };
 
   const defineCount = function (e) {
     dispatch({ type: "setCount", payload: Number(e.target.value) });
-    // setCount(Number(e.target.value));
   };
 
   const defineStep = function (e) {
     dispatch({ type: "setStep", payload: Number(e.target.value) });
-
-    // setStep(Number(e.target.value));
   };
 
   const reset = function () {
