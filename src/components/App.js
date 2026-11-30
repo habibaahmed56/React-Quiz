@@ -3,7 +3,7 @@ import { useEffect, useReducer } from "react";
 import Header from "./Header";
 import Main from "./Main";
 import Loader from "./Loader";
-import Error from "./Error";
+import ErrorMessage from "./Error";
 import StartScreen from "./StartScreen";
 import Question from "./Question";
 import NextButton from "./NextButton";
@@ -31,14 +31,14 @@ function reducer(state, action) {
     case "dataReceived":
       return { ...state, questions: action.payload, status: "ready" };
     case "dataFailed":
-      return { ...state, questions: action.payload, status: "error" };
+      return { ...state, status: "error" };
     case "start":
       return {
         ...state,
         status: "active",
         secondsRemaining: state.questions.length * SECS_PER_QUESTION,
       };
-    case "newAnswer":
+    case "newAnswer": {
       const question = state.questions.at(state.index);
       return {
         ...state,
@@ -48,7 +48,7 @@ function reducer(state, action) {
             ? state.points + question.points
             : state.points,
       };
-
+    }
     case "nextQuestion":
       return { ...state, index: state.index + 1, answer: null };
     case "finish":
@@ -67,7 +67,7 @@ function reducer(state, action) {
         status: state.secondsRemaining === 0 ? "finished" : state.status,
       };
     default:
-      throw new Error("Acton is Unkown");
+      throw new Error("Action is unknown");
   }
 }
 
@@ -77,7 +77,7 @@ export default function App() {
     dispatch,
   ] = useReducer(reducer, initialState);
 
-  const numQuestons = questions.length;
+  const numQuestions = questions.length;
   const maxPossiblePoints = questions.reduce(
     (prev, cur) => prev + cur.points,
     0,
@@ -86,24 +86,27 @@ export default function App() {
   useEffect(function () {
     fetch("/questions.json")
       .then((res) => res.json())
-      .then((data) => dispatch({ type: "dataReceived", payload: data }))
-      .catch((err) => dispatch({ type: "dataFailed" }));
+      .then((data) =>
+        dispatch({ type: "dataReceived", payload: data.questions }),
+      )
+      .catch(() => dispatch({ type: "dataFailed" }));
   }, []);
+
   return (
     <div className="app">
       <Header />
 
       <Main>
         {status === "loading" && <Loader />}
-        {status === "error" && <Error />}
+        {status === "error" && <ErrorMessage />}
         {status === "ready" && (
-          <StartScreen numQuestons={numQuestons} dispatch={dispatch} />
+          <StartScreen numQuestions={numQuestions} dispatch={dispatch} />
         )}
         {status === "active" && (
           <>
             <Progress
               index={index}
-              numQuestions={numQuestons}
+              numQuestions={numQuestions}
               points={points}
               maxPossiblePoints={maxPossiblePoints}
               answer={answer}
@@ -119,7 +122,7 @@ export default function App() {
                 dispatch={dispatch}
                 answer={answer}
                 index={index}
-                numQuestion={numQuestons}
+                numQuestions={numQuestions}
               />
             </Footer>
           </>
