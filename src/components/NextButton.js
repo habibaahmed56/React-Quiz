@@ -1,7 +1,7 @@
-function NextButton({ dispatch, answer, index, numQuestion }) {
+function NextButton({ dispatch, answer, index, numQuestions }) {
   if (answer === null) return null;
 
-  if (index < numQuestion - 1)
+  if (index < numQuestions - 1)
     return (
       <button
         className="btn btn-ui"
@@ -11,15 +11,11 @@ function NextButton({ dispatch, answer, index, numQuestion }) {
       </button>
     );
 
-  if (index === numQuestion - 1)
-    return (
-      <button
-        className="btn btn-ui"
-        onClick={() => dispatch({ type: "finish" })}
-      >
-        Finish
-      </button>
-    );
+  return (
+    <button className="btn btn-ui" onClick={() => dispatch({ type: "finish" })}>
+      Finish
+    </button>
+  );
 }
 
 export default NextButton;
